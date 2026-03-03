@@ -1,0 +1,22 @@
+trigger:
+- develop  # Runs only on develop branch
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '18.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    node -v
+    npm -v
+  displayName: 'Verify Node.js and NPM versions'
+
+- script: |
+    npm ci  # Install dependencies
+    npm run build:preproduction  # Build for Preproduction mode
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+  displayName: 'Install dependencies & Build for Preproduction'

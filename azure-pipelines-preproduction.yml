@@ -1,0 +1,43 @@
+trigger:
+- develop  # Adjust to your branch if needed
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '22.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    node -v
+    npm -v
+  displayName: 'Verify Node.js and NPM versions'
+
+- script: |
+    npm ci  # Install dependencies
+    npm run build:preproduction  # Build for preproduction mode
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+  displayName: 'Install dependencies & Build for preproduction'
+
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: '$(System.DefaultWorkingDirectory)/dist'  # Vite's build output directory
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/pms-app.zip'
+    replaceExistingArchive: true
+  displayName: 'Archive build files'
+
+- publish: $(Build.ArtifactStagingDirectory)/pms-app.zip
+  artifact: drop
+  displayName: 'Publish Artifact'
+
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: '889d37ec-3a63-4171-a3b0-7b623e39a343'  # Ensure this is the correct service connection name
+    appName: 'pms-webapp-preprod'  # Ensure this matches the name of your Azure App Service
+    package: '$(Build.ArtifactStagingDirectory)/pms-app.zip'
+    deploymentMethod: 'zipDeploy'  # Required for ZIP-based deployment
+  displayName: 'Deploy to Azure App Service'

@@ -1,0 +1,28 @@
+export type MeDatType = {
+  user_id: number;
+  email: string;
+  phone_number: string;
+  password_hash: string;
+  first_name: string | null;
+  last_name: string | null;
+  address: string | null;
+  city_id: number | null;
+  state_id: number | null;
+  country_id: number | null;
+  pincode: string | null;
+  ip_address: string | null;
+  role_id: number;
+  role_name: string;
+  subscription_plan_id: number | null;
+  is_active: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: number | null;
+  created_by_name: string;
+  updated_by: number | null;
+  updated_by_name: string;
+  subscription_start_date: string;
+  subscription_end_date: string;
+  upcoming_plan_ids: number[];
+};
